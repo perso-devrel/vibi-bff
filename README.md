@@ -17,21 +17,16 @@ The whole product is five calls; everything else supports them.
    Adobe panel a Bearer JWT + WAV transcode).
 5. `POST /api/v2/render` — mix the chosen stems back into the final mp4.
 
-## Quickstart
+## 직접 빌드하기
 
-```bash
-# Prereqs: JDK 21 + ffmpeg/ffprobe on PATH (the render pipeline shells out to them).
-ffmpeg -version && ffprobe -version
+1. JDK 21, Postgres, FFmpeg(`ffmpeg`, `ffprobe`)를 준비합니다.
+2. `.env.example`을 `.env`로 복사합니다. 본인의 Perso API 키와 공간 번호를 `PERSO_API_KEY`, `PERSO_SPACE_SEQ`에 설정합니다.
+3. Postgres 접속 값과 새로 생성한 `AUTH_JWT_SECRET`, `SEPARATION_SIGNING_SECRET`을 설정합니다. 필수 값은 아래 Configuration에 있습니다.
+4. 앱이 보내는 Google ID 토큰의 대상 클라이언트 ID를 `GOOGLE_OAUTH_CLIENT_IDS`에 등록합니다. Apple 로그인을 쓸 때는 앱의 실제 번들 식별자를 `APPLE_OAUTH_CLIENT_IDS`에 넣습니다.
+5. 모바일 앱의 영상 내보내기를 검증하려면 R2 버킷과 접속 설정(`R2_BUCKET`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`)을 추가합니다. 앱의 내보내기 흐름은 R2 업로드 URL을 사용합니다.
+6. `./gradlew run`으로 서버를 시작하고 `http://localhost:8080/healthz`에서 실행을 확인합니다.
 
-cp .env.example .env          # fill the 8 required vars (see Configuration)
-./gradlew run                 # server on :8080
-```
-
-Base URL is `http://localhost:8080` locally, the Cloud Run URL in prod. Every `/api/v2` call
-except `/auth/*` and signed downloads needs `Authorization: Bearer <jwt>`. Errors are always
-`{ "error": "<code>", "detail": "<optional>" }` with the matching status; `GET /healthz` is the
-liveness probe. Running the Adobe panel against a local BFF? Point it here with
-`VIBI_BFF_BASE_URL=http://localhost:8080` (its dev build defaults to `:8787`).
+`https://api.vibi.fm/`은 운영 서버입니다. 직접 빌드할 때는 모바일 앱의 로컬 설정에 있는 `BFF_BASE_URL`을 본인이 실행한 서버 주소로 지정합니다. Android 에뮬레이터는 `http://10.0.2.2:8080/`, iOS 시뮬레이터는 `http://localhost:8080/`를 사용합니다. Premiere 플러그인은 `VIBI_BFF_BASE_URL`로 주소를 설정합니다.
 
 ## What it does
 
